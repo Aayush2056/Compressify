@@ -3,14 +3,17 @@ import ffmpegPath from "ffmpeg-static";
 
 import fs from "fs";
 import path from "path";
+import crypto from "crypto";
 
 import { getIO } from "../config/socket.js";
 import { validateVideo } from "../utils/videoValidation.js";
 
 ffmpeg.setFfmpegPath(ffmpegPath);
 
+const uploadDir = path.resolve("src/uploads");
 const compressedDir = path.resolve("src/compressed");
 
+fs.mkdirSync(uploadDir, { recursive: true });
 fs.mkdirSync(compressedDir, { recursive: true });
 
 const activeCompressions = new Map();
@@ -35,6 +38,26 @@ const qualitySettings = {
 };
 
 
+// Secure path validation
+const isPathInside = (directory, filePath) => {
+
+    const resolvedDirectory = path.resolve(directory);
+    const resolvedFile = path.resolve(filePath);
+
+    const relativePath = path.relative(
+        resolvedDirectory,
+        resolvedFile
+    );
+
+    return (
+        relativePath !== "" &&
+        !relativePath.startsWith(".." + path.sep) &&
+        !path.isAbsolute(relativePath)
+    );
+
+};
+
+
 // Compress Video
 export const compressVideo = async (req, res) => {
 
@@ -54,6 +77,20 @@ export const compressVideo = async (req, res) => {
         }
 
         inputPath = req.file.path;
+
+        // Secure input file validation
+        if (
+            !isPathInside(uploadDir, inputPath) ||
+            !fs.existsSync(inputPath) ||
+            !fs.statSync(inputPath).isFile()
+        ) {
+
+            return res.status(400).json({
+                success: false,
+                message: "Invalid uploaded file"
+            });
+
+        }
 
         const originalSize = req.file.size;
 
@@ -94,8 +131,8 @@ export const compressVideo = async (req, res) => {
 
         console.log("Video Metadata:", metadata);
 
-        const outputName =
-            `compressed-${Date.now()}-${Math.round(Math.random() * 10000)}.mp4`;
+        // Secure unique output filename
+        const outputName = `compressed-${crypto.randomUUID()}.mp4`;
 
         outputPath = path.join(compressedDir, outputName);
 
@@ -120,17 +157,17 @@ export const compressVideo = async (req, res) => {
                 ])
                 .output(outputPath);
 
-           compressionJob = {
-    command,
-    outputPath,
-    cancelled: false
-};
+            compressionJob = {
+                command,
+                outputPath,
+                cancelled: false
+            };
 
-if (!activeCompressions.has(socketId)) {
-    activeCompressions.set(socketId, new Set());
-}
+            if (!activeCompressions.has(socketId)) {
+                activeCompressions.set(socketId, new Set());
+            }
 
-activeCompressions.get(socketId).add(compressionJob);
+            activeCompressions.get(socketId).add(compressionJob);
 
             command
 
@@ -153,7 +190,6 @@ activeCompressions.get(socketId).add(compressionJob);
 
                 .on("error", (error) => {
 
-                    // Ignore FFmpeg error if cancellation was requested
                     if (compressionJob.cancelled) {
                         resolve();
                         return;
@@ -270,6 +306,7 @@ activeCompressions.get(socketId).add(compressionJob);
             }
 
             return;
+
         }
 
         console.error("Compression Error:", error);
@@ -309,23 +346,23 @@ activeCompressions.get(socketId).add(compressionJob);
 
     } finally {
 
-    if (socketId && compressionJob) {
+        if (socketId && compressionJob) {
 
-        const jobs = activeCompressions.get(socketId);
+            const jobs = activeCompressions.get(socketId);
 
-        if (jobs) {
+            if (jobs) {
 
-            jobs.delete(compressionJob);
+                jobs.delete(compressionJob);
 
-            if (jobs.size === 0) {
-                activeCompressions.delete(socketId);
+                if (jobs.size === 0) {
+                    activeCompressions.delete(socketId);
+                }
+
             }
 
         }
 
     }
-
-}
 
 };
 
@@ -371,17 +408,37 @@ export const cancelCompression = (req, res) => {
 };
 
 
-// Download Video
+// Download Video - Secure
 export const downloadVideo = (req, res) => {
 
-    const filename = path.basename(req.params.filename);
+    const filename = req.params.filename;
 
-    const filePath = path.join(
-        compressedDir,
-        filename
-    );
+    // Allow only generated UUID filenames
+    if (!/^compressed-[0-9a-f-]{36}\.mp4$/i.test(filename)) {
 
-    if (!fs.existsSync(filePath)) {
+        return res.status(400).json({
+            success: false,
+            message: "Invalid filename"
+        });
+
+    }
+
+    const filePath = path.resolve(compressedDir, filename);
+
+    // Prevent path traversal
+    if (!isPathInside(compressedDir, filePath)) {
+
+        return res.status(403).json({
+            success: false,
+            message: "Access denied"
+        });
+
+    }
+
+    if (
+        !fs.existsSync(filePath) ||
+        !fs.statSync(filePath).isFile()
+    ) {
 
         return res.status(404).json({
             success: false,

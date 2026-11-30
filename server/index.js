@@ -1,6 +1,6 @@
 import express from "express";
 import cors from "cors";
-
+import helmet from "helmet"
 import { createServer } from "http";
 
 import { Server } from "socket.io";
@@ -34,7 +34,8 @@ setIO(io);
 
 // Express middleware
 app.use(cors());
-
+// helmet
+app.use(helmet())
 app.use(express.json());
 app.use(apiLimiter);
 

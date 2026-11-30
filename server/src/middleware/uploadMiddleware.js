@@ -1,30 +1,11 @@
 import multer from "multer";
 import fs from "fs";
 import path from "path";
+import crypto from "crypto";
 
 const uploadDir = path.resolve("src/uploads");
 
 fs.mkdirSync(uploadDir, { recursive: true });
-
-const storage = multer.diskStorage({
-
-    destination: (req, file, cb) => {
-        cb(null, uploadDir);
-    },
-
-    filename: (req, file, cb) => {
-
-        const uniqueName =
-            Date.now() +
-            "-" +
-            Math.round(Math.random() * 1E9) +
-            path.extname(file.originalname);
-
-        cb(null, uniqueName);
-
-    }
-
-});
 
 const allowedFormats = [
     ".mp4",
@@ -34,22 +15,45 @@ const allowedFormats = [
     ".webm"
 ];
 
+
+const allowedMimeTypes = [
+    "video/mp4",
+    "video/quicktime",
+    "video/x-msvideo",
+    "video/x-matroska",
+    "video/webm"
+];
+
+const storage = multer.diskStorage({
+
+    destination: (req, file, cb) => {
+        cb(null, uploadDir);
+    },
+
+    filename: (req, file, cb) => {
+
+        const extension = path.extname(file.originalname).toLowerCase();
+
+        const uniqueName = crypto.randomUUID() + extension;
+
+        cb(null, uniqueName);
+
+    }
+
+});
+
 const fileFilter = (req, file, cb) => {
 
-    const extension =
-        path.extname(file.originalname).toLowerCase();
+    const extension = path.extname(file.originalname).toLowerCase();
 
-    if (
-        file.mimetype.startsWith("video/") &&
-        allowedFormats.includes(extension)
-    ) {
+    const isValidExtension = allowedFormats.includes(extension);
 
+    const isValidMimeType = allowedMimeTypes.includes(file.mimetype);
+
+    if (isValidExtension && isValidMimeType) {
         cb(null, true);
-
     } else {
-
         cb(new Error("Unsupported video format"));
-
     }
 
 };
@@ -61,7 +65,8 @@ const upload = multer({
     fileFilter,
 
     limits: {
-        fileSize: 500 * 1024 * 1024
+        fileSize: 500 * 1024 * 1024,
+        files: 1
     }
 
 });
