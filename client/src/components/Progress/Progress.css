@@ -1,0 +1,265 @@
+/* Compression Section */
+
+.compression-section {
+    width: 100%;
+    max-width: 720px;
+    margin: 35px auto;
+    padding: 0 15px;
+    animation: compressionFade 0.4s ease;
+}
+
+.compression-card {
+    padding: 40px 35px;
+    background: #ffffff;
+    border: 1px solid #e8e3ff;
+    border-radius: 22px;
+    text-align: center;
+    box-shadow: 0 12px 35px rgba(91, 67, 190, 0.09);
+}
+
+/* Processing Icon */
+
+.processing-icon {
+    width: 75px;
+    height: 75px;
+    margin: 0 auto 22px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: #eeeaff;
+    border-radius: 50%;
+}
+
+.processing-spinner {
+    width: 37px;
+    height: 37px;
+
+    border: 4px solid #d9d0ff;
+    border-top-color: #7957f5;
+    border-radius: 50%;
+
+    animation: spin 0.9s linear infinite;
+}
+
+/* Heading */
+
+.compression-card > h2 {
+    color: #211b45;
+    font-size: 25px;
+    font-weight: 800;
+}
+
+.processing-description {
+    max-width: 400px;
+    margin: 10px auto 28px;
+
+    color: #85809f;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+/* File Information */
+
+.processing-file {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+
+    padding: 15px;
+    background: #f8f6ff;
+    border: 1px solid #eeeaff;
+    border-radius: 13px;
+
+    text-align: left;
+}
+
+.processing-file-icon {
+    width: 43px;
+    height: 43px;
+    flex-shrink: 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    color: #ffffff;
+    background: linear-gradient(135deg, #7957f5, #5235d8);
+    border-radius: 11px;
+}
+
+.processing-file-info {
+    min-width: 0;
+    flex: 1;
+}
+
+.processing-file-info h3 {
+    overflow: hidden;
+    color: #302957;
+    font-size: 13px;
+    font-weight: 700;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.processing-file-info p {
+    margin-top: 5px;
+    color: #85809f;
+    font-size: 11px;
+}
+
+.processing-status {
+    padding: 6px 10px;
+
+    color: #6847e8;
+    background: #eeeaff;
+    border-radius: 20px;
+
+    font-size: 10px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+/* Progress Bar */
+
+.progress-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    margin-top: 30px;
+    margin-bottom: 12px;
+
+    color: #716b91;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.progress-header strong {
+    color: #6847e8;
+    font-size: 16px;
+}
+
+.progress-track {
+    width: 100%;
+    height: 11px;
+
+    overflow: hidden;
+    background: #eeeaff;
+    border-radius: 20px;
+}
+
+.progress-fill {
+    height: 100%;
+
+    background: linear-gradient(90deg, #7957f5, #16b8d4);
+    border-radius: 20px;
+
+    transition: width 0.3s ease;
+}
+
+.progress-message {
+    margin-top: 12px;
+    color: #85809f;
+    font-size: 12px;
+}
+
+/* Cancel Button */
+
+.cancel-compression-btn {
+    width: 100%;
+    margin-top: 27px;
+    padding: 13px 20px;
+
+    color: #ef4444;
+    background: #fff0f0;
+    border: 1px solid #ffdada;
+    border-radius: 10px;
+
+    font-size: 13px;
+    font-weight: 700;
+
+    transition: all 0.25s ease;
+}
+
+.cancel-compression-btn:hover {
+    color: #ffffff;
+    background: #ef4444;
+    border-color: #ef4444;
+}
+
+.processing-note {
+    margin-top: 18px;
+    color: #a29db8;
+    font-size: 11px;
+}
+
+/* Animations */
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes compressionFade {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Responsive */
+
+@media (max-width: 550px) {
+    .compression-section {
+        margin: 25px auto;
+        padding: 0 16px;
+    }
+
+    .compression-card {
+        padding: 28px 18px;
+        border-radius: 17px;
+    }
+
+    .processing-icon {
+        width: 65px;
+        height: 65px;
+    }
+
+    .compression-card > h2 {
+        font-size: 21px;
+    }
+
+    .processing-description {
+        font-size: 12px;
+    }
+
+    .processing-file {
+        gap: 9px;
+        padding: 11px;
+    }
+
+    .processing-status {
+        font-size: 9px;
+        padding: 5px 7px;
+    }
+
+    .processing-file-info h3 {
+        font-size: 11px;
+    }
+
+    .processing-file-info p {
+        font-size: 10px;
+    }
+
+    .progress-header {
+        font-size: 12px;
+    }
+}

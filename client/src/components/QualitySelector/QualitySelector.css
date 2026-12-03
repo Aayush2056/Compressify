@@ -1,0 +1,136 @@
+.quality-section {
+    max-width: 850px;
+    margin: 45px auto;
+    padding: 30px;
+    background: white;
+    border-radius: 22px;
+    box-shadow: var(--shadow-md);
+}
+
+.quality-heading {
+    text-align: center;
+    margin-bottom: 25px;
+}
+
+.quality-heading h2 {
+    font-size: 24px;
+    color: var(--text-primary);
+    margin-bottom: 8px;
+}
+
+.quality-heading p {
+    color: var(--text-secondary);
+    font-size: 14px;
+}
+
+.quality-options {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+}
+
+.quality-card {
+    position: relative;
+    padding: 22px 12px;
+    border: 2px solid var(--border);
+    border-radius: 16px;
+    background: #faf9ff;
+    text-align: center;
+    transition: var(--transition);
+}
+
+.quality-card:hover:not(:disabled) {
+    border-color: var(--primary);
+    transform: translateY(-4px);
+}
+
+.quality-card.active {
+    border-color: var(--primary);
+    background: var(--primary-light);
+}
+
+.quality-icon {
+    display: block;
+    font-size: 30px;
+    margin-bottom: 12px;
+}
+
+.quality-card h3 {
+    font-size: 17px;
+    color: var(--text-primary);
+    margin-bottom: 6px;
+}
+
+.quality-card p {
+    font-size: 12px;
+    color: var(--text-secondary);
+    margin-bottom: 12px;
+}
+
+.quality-speed {
+    display: inline-block;
+    padding: 5px 10px;
+    border-radius: 20px;
+    background: white;
+    color: var(--primary);
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.quality-check {
+    position: absolute;
+    top: 10px;
+    right: 12px;
+    color: var(--primary);
+    font-weight: bold;
+}
+
+.quality-card:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.compress-btn {
+    display: block;
+    margin: 28px auto 0;
+    padding: 14px 35px;
+    border-radius: 12px;
+    color: white;
+    font-size: 15px;
+    font-weight: 600;
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    box-shadow: var(--shadow-md);
+    transition: var(--transition);
+}
+
+.compress-btn:hover:not(:disabled) {
+    transform: translateY(-3px);
+}
+
+.compress-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.compress-btn span {
+    margin-left: 8px;
+}
+
+@media (max-width: 600px) {
+    .quality-section {
+        margin: 30px 15px;
+        padding: 20px 14px;
+    }
+
+    .quality-options {
+        grid-template-columns: 1fr;
+    }
+
+    .quality-card {
+        padding: 16px;
+    }
+
+    .quality-heading h2 {
+        font-size: 20px;
+    }
+}
